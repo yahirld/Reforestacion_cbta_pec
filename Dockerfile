@@ -50,19 +50,9 @@ RUN mkdir -p /run/nginx && \
             deny all; \
         } \
     }' > /etc/nginx/http.d/default.conf
+# 7. Configurar Supervisor con saltos de línea reales usando printf
+RUN printf "[supervisord]\nnodaemon=true\nuser=root\n\n[program:php-fpm]\ncommand=/usr/local/sbin/php-fpm -F\nautostart=true\nautorestart=true\n\n[program:nginx]\ncommand=/usr/sbin/nginx -g \"daemon off;\"\nautostart=true\nautorestart=true\n" > /etc/supervisord.conf
 
-# 7. Configurar Supervisor para ejecutar Nginx y PHP-FPM al mismo tiempo
-RUN echo '[supervisord] \
-nodaemon=true \
-user=root \
-[program:php-fpm] \
-command=/usr/local/sbin/php-fpm -F \
-autostart=true \
-autorestart=true \
-[program:nginx] \
-command=/usr/sbin/nginx -g "daemon off;" \
-autostart=true \
-autorestart=true' > /etc/supervisord.conf
 
 # Exponer el puerto de Nginx
 EXPOSE 8080
