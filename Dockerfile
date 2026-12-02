@@ -1,7 +1,9 @@
-FROM dunglas/frankenphp:1-php8.3
+FROM dunglas/frankenphp:1-php8.3-alpine
 
-# 1. Instalar extensiones de PHP para Laravel
-RUN install-php-extensions pdo_mysql pdo_pgsql mbstring exif pcntl bcmath gd zip intl opcache
+# 1. Eliminar restricción setcap que bloquea Render e instalar extensiones
+RUN apk add --no-cache libcap \
+    && setcap -r /usr/local/bin/frankenphp \
+    && install-php-extensions pdo_mysql pdo_pgsql mbstring exif pcntl bcmath gd zip intl opcache
 
 # 2. Instalar Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
